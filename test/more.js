@@ -1,0 +1,7 @@
+const {boot}=require('../harness/dom.js');const C=require('../src/core.js');const ok=(c,m)=>console.log((c?'ok   ':'FAIL ')+m);(async()=>{
+ let A=await boot({hash:'sixtyone'});A.run(100);A.word('T');for(let i=0;i<72;i++)A.word(C.riverTurn(A.win.__game.land.f));A.btn('I’m home');ok(A.solved,'home the other way round');A.run(300);A.click('#next');
+ A=await boot({hash:'powers'});A.run(100);A.btn('C');A.btn('Place the numbers');const rows=[...A.doc.querySelectorAll('.assign .row')];[0,1,1,0,2].forEach((w,i)=>rows[i].querySelectorAll('button')[w].click());A.btn('Check');A.run(2000);ok(A.solved&&A.$('hear').hidden,'no music in a challenge');
+ // map scrolled away while music plays
+ A=await boot({hash:'atlas'});A.run(200);A.$('stage').getBoundingClientRect=()=>({bottom:-10,left:0,top:-400});A.click('#listen');A.run(60000);ok(A.win.__game.map.cam.every(Number.isFinite),'camera stays finite');A.$('stage').getBoundingClientRect=()=>({bottom:300,left:0,top:0});A.run(1500);ok(A.win.__game.map.cam.every(x=>Math.abs(x)<9),'camera recovers');
+ A.$('disc').value=316;A.$('disc').onchange();A.click('#listen');A.run(400);A.click('#atlas [data-go=challenges]');A.run(1500);ok(!A.$('home').hidden&&!A.errors.length,'leaves cleanly '+A.errors.slice(0,1));
+ A=await boot({hash:'foo'});A.run(200);ok(!A.$('atlas').hidden&&A.win.location.hash==='#atlas'&&A.win.history.length===1,'unknown hash opens the atlas');A.click('#atlas [data-go=challenges]');A.click('#begin');A.run(100);ok(A.win.history.length===3&&A.win.location.hash==='#start','begin pushes one');process.exit()})()

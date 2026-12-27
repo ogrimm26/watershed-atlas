@@ -1,0 +1,18 @@
+{
+  "name": "watershed-atlas",
+  "version": "3.0.0",
+  "private": true,
+  "description": "An atlas of rivers on Conway's topograph, played as four-part music, with silent puzzles",
+  "scripts": {
+    "build": "python3 build.py",
+    "start": "cd dist && python3 -m http.server 8000",
+    "test": "node test/levels.js && node test/facts.js && node test/harmony.js && node test/score.js",
+    "test:play": "xvfb-run -a node test/menus.js && xvfb-run -a node test/styles.js && xvfb-run -a node test/play.js && xvfb-run -a node test/play2.js && xvfb-run -a node test/more.js && xvfb-run -a node test/sound.js"
+  },
+  "devDependencies": {
+    "@napi-rs/canvas": "^1.2.1",
+    "gl": "^8.1.6",
+    "jsdom": "^31.3.0",
+    "vexflow": "^4.2.5"
+  }
+}

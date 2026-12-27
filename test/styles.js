@@ -1,0 +1,14 @@
+// the atlas's music settings, the sheet music and the MusicXML, through the page's own controls
+const {boot}=require('../harness/dom.js'),C=require('../src/core.js'),fs=require('fs');let bad=0;const ok=(c,m)=>{if(!c)bad++;console.log((c?'ok   ':'FAIL ')+m)};(async()=>{
+ const A=await boot({w:1280,h:800,hash:'atlas',ls:{voice:'box',harmony:'off',tuning:'overtone',done:{},tempo:5.2}});const vs=fs.readFileSync(__dirname+'/../node_modules/vexflow/build/cjs/vexflow-bravura.js','utf8'),s=A.doc.createElement('script');s.textContent=vs;A.doc.head.appendChild(s);
+ A.win.SVGElement.prototype.getBBox=function(){return{x:0,y:0,width:(this.textContent||'').length*8,height:14}};
+ A.run(300);const set=(id,v)=>{A.$(id).value=v;A.$(id).onchange()};ok(A.$('harmony').value==='chorale'&&A.$('voice').value==='organ'&&A.$('key').value==='auto,min','an old visitor starts in the new style: '+[A.$('harmony').value,A.$('voice').value,A.$('key').value]);
+ ok(A.$('key').options.length===26,'24 keys and its own two');ok(!A.$('key').hidden&&A.$('tuning').hidden,'only the settings that matter');console.log('     ',A.$('prog').textContent);
+ A.click('#sheetBtn');await new Promise(r=>setImmediate(r));let n=0;const tick=()=>new Promise(r=>setImmediate(r));
+ for(const D of [229,28,136,316])for(const h of ['flow','chorale'])for(const k of ['D,min','G♯,min','E♭,min','F♯,maj','C,maj']){A.$('disc').value=D;A.$('disc').onchange();set('harmony',h);set('key',k);await tick();await tick();const sv=A.doc.querySelector('#paper svg');if(!sv||/NaN|Infinity/.test(sv.outerHTML)||sv.querySelectorAll('.vf-stavenote').length<A.win.__game.at.p.hi.length)ok(false,'sheet '+[D,h,k]);else n++}
+ ok(n===40,'engraved '+n);
+ for(const h of ['chords','broken','off','flow']){set('harmony',h);await tick();await tick();ok(A.doc.querySelector('#paper').textContent.length>0||A.doc.querySelector('#paper svg'),h+' '+A.$('tuning').hidden+' '+A.$('prog').textContent.slice(0,60))}
+ set('harmony','chords');set('tuning','dorian');await tick();await tick();ok(!!A.doc.querySelector('#paper svg'),'old style still engraves');
+ A.click('#listen');A.run(1500);set('harmony','flow');A.run(1500);ok(A.$('listen').textContent==='Stop','keeps playing after a change of style');set('voice','piano');A.run(900);set('voice','harpsichord');A.run(900);const m=A.win.__struck.length;A.run(1200);ok(A.win.__struck.length>m,'harpsichord plays');A.click('#listen');const e=A.win.__struck.length;A.run(1000);ok(A.win.__struck.length===e,'stops');
+ A.click('.snd:not([hidden])'.length?'#atlas .snd':'');A.run(200);
+ const sv=JSON.parse(A.win.localStorage.getItem('watershed-1'));ok(sv.style==='flow'&&sv.sound==='harpsichord'&&sv.key==='C,maj'&&sv.paces.flow===undefined,'remembers '+[sv.style,sv.sound,sv.key]);console.log(A.errors.slice(0,3));process.exit(bad||A.errors.length?1:0)})().catch(e=>{console.log(e);process.exit(1)});

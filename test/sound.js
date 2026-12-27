@@ -1,0 +1,5 @@
+const {boot}=require('../harness/dom.js');const C=require('../src/core.js');(async()=>{const A=await boot({hash:'atlas'});A.run(300);let bad=0;
+ for(const D of [229,136,145,33]){A.$('disc').value=D;A.$('disc').onchange();const n=A.doc.querySelectorAll('#rivers button').length;for(let i=0;i<n;i++){A.doc.querySelectorAll('#rivers button')[i].click();const at=A.win.__game.at,len=at.p.hi.length;A.win.__struck.length=0;A.click('#listen');for(let k=0;k<len*2+3;k++){A.run(500);const f=A.win.__game.land.f;if(!at.r.edges.some(e=>C.same(e,f)))bad++}
+  if(A.win.__struck.length<len*2)bad++;A.click('#listen');if(A.$('listen').textContent!=='Play')bad++}}
+ console.log('atlas playback bad',bad,A.errors.slice(0,2));
+ const B=await boot({hash:'lap'});B.run(200);for(const w of C.descend(B.win.__game.land.f).word)B.word(w);for(let i=0;i<9;i++)B.word(C.riverTurn(B.win.__game.land.f));B.btn('It’s repeating');B.run(2500);if(!B.$('hear').hidden||B.win.__struck.length)bad++;console.log('challenge silent',B.win.__struck.length,bad);process.exit(bad?1:0)})()

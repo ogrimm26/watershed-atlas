@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Watershed</title>
+<meta name="claude:search" content="Watershed is a puzzle game played on Conway's topograph, the map of values of a binary quadratic form. You walk a round enamel map of tiles in two colours set in gold wire, follow rivers, hunt for numbers and prove when they aren't there. It opens on an atlas: type any number and hear its rivers as four-part pieces for organ or piano, with sheet music. Silent challenges and endless commissions have menus of their own.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" media="print" onload="this.media='all'">
+<style>/*CSS*/</style>
+</head>
+<body>
+<main id="app">
+  <section id="home" hidden>
+    <header class="top"><h1>Watershed</h1><button class="icon helpgo" aria-label="Explain what I’m looking at"><svg viewBox="0 0 24 24"><path d="M8.5 9a3.5 3.5 0 1 1 5.2 3.1c-1.2.7-1.7 1.4-1.7 2.7M12 18.6v.1"/></svg></button></header>
+    <nav class="menus" aria-label="Menus"><button data-go="atlas">Atlas</button><button data-go="challenges" aria-current="page">Challenges</button><button data-go="commissions">Commissions</button></nav>
+    <div class="hero">
+      <div class="host" id="hostHome"></div>
+      <div class="words">
+        <h2>Challenges</h2>
+        <p class="lead">Twelve questions about whole numbers, settled by walking the map. No music, only mathematics.</p>
+        <button id="begin" class="main">Begin</button>
+      </div>
+    </div>
+    <div id="list" class="list"></div>
+  </section>
+
+  <section id="comm" hidden>
+    <header class="top"><h1>Watershed</h1><button class="icon helpgo" aria-label="Explain what I’m looking at"><svg viewBox="0 0 24 24"><path d="M8.5 9a3.5 3.5 0 1 1 5.2 3.1c-1.2.7-1.7 1.4-1.7 2.7M12 18.6v.1"/></svg></button></header>
+    <nav class="menus" aria-label="Menus"><button data-go="atlas">Atlas</button><button data-go="challenges">Challenges</button><button data-go="commissions" aria-current="page">Commissions</button></nav>
+    <div class="hero">
+      <div class="host" id="hostComm"></div>
+      <div class="words">
+        <h2>Commissions</h2>
+        <p class="lead">A formula and a number. Find the number on the map, or prove it isn’t there.</p>
+        <button id="toEndless" class="main">Start a run</button>
+        <p id="bestText"></p>
+      </div>
+    </div>
+    <ul class="rules"><li>Each one you finish adds to your run, and they get harder.</li><li>Wrong tries are free. Giving up ends the run.</li><li>Two kinds of proof count: a remainder that can’t happen, or one full lap of the river.</li></ul>
+  </section>
+
+  <section id="play" hidden>
+    <header><button id="quit" class="icon" aria-label="Back to the menu"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button><h2 id="title"></h2><button id="helpBtn" class="icon" aria-label="Explain what I’m looking at"><svg viewBox="0 0 24 24"><path d="M8.5 9a3.5 3.5 0 1 1 5.2 3.1c-1.2.7-1.7 1.4-1.7 2.7M12 18.6v.1"/></svg></button><button class="icon snd" aria-label="Sound"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l6 5V4L8 9z"/><path class="on" d="M17 8c2 2 2 6 0 8"/><path class="off" d="m17 9 5 6m0-6-5 6"/></svg></button></header>
+    <button id="goal"><span id="goalText"></span><span id="steps"></span></button>
+    <div id="tabs" role="tablist"></div>
+    <div id="mid"><div class="host" id="hostPlay"></div><div id="cards"></div><b id="chord" aria-hidden="true"></b></div>
+    <canvas id="keysPlay" class="keys" hidden></canvas>
+    <p id="say" aria-live="polite"></p>
+    <div id="dock">
+      <div id="guide" hidden><p id="guideText"></p><p id="guideMore"></p><div id="dots" role="img"></div></div>
+      <div id="walk"><button id="turn" class="round" aria-label="Turn round"><svg viewBox="0 0 24 24"><path d="M6 20V10a5 5 0 0 1 10 0v7m0 0-4-4m4 4 4-4"/></svg></button><button id="goL" class="round big" aria-label="Walk on, bearing left"><svg viewBox="0 0 24 24"><path d="M14 21v-6L6 7m0 6V7h6"/></svg></button><button id="follow" class="round river" aria-label="Follow the river" aria-pressed="false"><svg viewBox="0 0 24 24"><path class="go" d="M3 8c3-3 6-3 9 0s6 3 9 0M3 15c3-3 6-3 9 0s6 3 9 0"/><path class="halt" d="M8 7v10M16 7v10"/></svg></button><button id="goR" class="round big" aria-label="Walk on, bearing right"><svg viewBox="0 0 24 24"><path d="M10 21v-6l8-8m0 6V7h-6"/></svg></button><button id="hint" class="round" aria-label="Hint"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5.5 1.1.5 1.6h6c0-.5-.1-1.1.5-1.6A6 6 0 0 0 12 3z"/></svg></button></div>
+      <div id="acts"></div>
+      <div id="frac" class="row" hidden><label for="fraction">It spells</label><input id="fraction" autocomplete="off" size="11" placeholder="[a; b, c]"><button id="fracGo" class="main">Check</button></div>
+      <div id="proof" hidden>
+        <p id="proofLead"></p>
+        <div class="row"><label for="modulus">Dividing by</label><input id="modulus" inputmode="numeric" autocomplete="off" size="4"><button id="modGo" class="main">rules it out</button></div>
+        <div class="row"><button id="byLap">A full lap shows it</button><button id="noProof">Keep looking</button></div>
+      </div>
+    </div>
+    <div id="brief" class="sheet" hidden><h3 id="briefHead"></h3><div id="briefBody"></div><button id="start" class="main">Start</button></div>
+    <div id="note" class="sheet" hidden><h3 id="noteHead"></h3><div id="noteBody"></div><div class="row"><button id="next" class="main">Next</button><button id="hear">Play this river</button></div></div>
+  </section>
+
+  <section id="atlas" hidden>
+    <header class="top"><h1>Watershed</h1><button class="icon helpgo" aria-label="Explain what I’m looking at"><svg viewBox="0 0 24 24"><path d="M8.5 9a3.5 3.5 0 1 1 5.2 3.1c-1.2.7-1.7 1.4-1.7 2.7M12 18.6v.1"/></svg></button><button class="icon snd" aria-label="Sound"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l6 5V4L8 9z"/><path class="on" d="M17 8c2 2 2 6 0 8"/><path class="off" d="m17 9 5 6m0-6-5 6"/></svg></button></header>
+    <nav class="menus" aria-label="Menus"><button data-go="atlas" aria-current="page">Atlas</button><button data-go="challenges">Challenges</button><button data-go="commissions">Commissions</button></nav>
+    <p class="lead" id="atlasLead">Type any number. It names a family of formulas like x² − 7y². Each formula draws a map with a river, and every river plays.</p>
+    <div class="row pickD"><label for="disc">Discriminant</label><button id="less" class="icon" aria-label="Previous discriminant">−</button><input id="disc" inputmode="numeric" autocomplete="off" size="6" value="229"><button id="more" class="icon" aria-label="Next discriminant">+</button></div>
+    <div class="cols">
+      <div class="left"><div class="host" id="hostAtlas"></div><canvas id="keysAtlas" class="keys"></canvas></div>
+      <div class="right">
+        <div class="row player"><button id="listen" class="main">Play</button><button data-op="R">Backwards</button><button data-op="I">Swap hands</button><button data-op="RI">Upside down</button></div>
+        <p id="verdict" aria-live="polite"></p>
+        <div id="big"><canvas id="score"></canvas></div>
+        <div id="why"><h3 id="whyHead"></h3><p id="whyLap"></p><ul id="whyList"></ul></div>
+        <p id="prog"></p>
+        <div id="motif" class="row"><p id="motifText"></p><button id="motifGo">Hear it</button></div>
+        <p id="sum"></p>
+        <ul id="rivers"></ul>
+        <div class="row" id="mult"><label for="mA">River</label><select id="mA"></select><label for="mB">times river</label><select id="mB"></select><span id="prod"></span></div>
+        <div class="set"><label for="harmony">Music</label><select id="harmony"><option value="chorale">Struck chords</option><option value="flow">Flowing</option><option value="chords">Old chords</option><option value="broken">Old broken chords</option><option value="off">River notes only</option></select><label for="key" data-for="four">Key</label><select id="key" data-for="four"></select><label for="voice">Instrument</label><select id="voice"><option value="organ">Organ</option><option value="piano">Piano</option><option value="harpsichord">Harpsichord</option><option value="box">Music box</option></select><label for="tuning" data-for="old">Tuning</label><select id="tuning" data-for="old"><option value="dorian">All the white keys</option><option value="penta">Five notes</option><option value="overtone">Pure overtones, no chords</option></select><label for="tempo">Pace</label><input id="tempo" type="range" min="2" max="11" step="0.2" value="6.4"></div>
+        <div class="row"><button id="sheetBtn" aria-expanded="false">Sheet music</button><button id="xml" hidden>Save as MusicXML (zip)</button></div>
+      </div>
+    </div>
+    <div id="sheet" hidden><p id="sheetTitle"></p><div id="paper"></div></div>
+    <div id="lessons" class="list"></div>
+    <p class="foot">The map is John Conway’s topograph, from <i>The Sensual (Quadratic) Form</i> (1997). All arithmetic is exact. The recorded piano is from VSCO 2 Community Edition.</p>
+  </section>
+</main>
+<p id="wait" role="status" hidden></p>
+<div id="help" hidden role="dialog" aria-label="What am I looking at?"><div class="page">
+  <h3>What am I looking at?</h3>
+  <dl>
+    <dt>A tile</dt><dd>One value of the formula, at one pair of whole numbers with no common factor. <span data-hue="P">Red</span> is positive, <span data-hue="n">blue</span> is negative. Further from zero, <span data-hue="p">red</span> gets paler and <span data-hue="n">blue</span> gets darker. The pair of colours changes now and then.</dd>
+    <dt>The wire</dt><dd>You walk on it. The tile ahead of you is the sum of the two pairs beside you, and ahead + behind = 2 × (left + right).</dd>
+    <dt>The river</dt><dd>Where <span data-hue="p">red</span> meets <span data-hue="n">blue</span>. A formula that takes both signs has exactly one, and if it’s never zero the river is a loop: the same stretch of land again and again.</dd>
+    <dt>The dashed line</dt><dd>A straight line in this curved geometry. The river winds along it. You see it once a map is uncovered.</dd>
+    <dt>Family, or discriminant</dt><dd>For ax² + bxy + cy² it’s b² − 4ac. Walking never changes it, so maps with different discriminants are never the same land.</dd>
+    <dt>How many lands?</dt><dd>Each family has only finitely many different maps. They can be multiplied together, and they form what’s called the class group.</dd>
+    <dt>The notes</dt><dd>Each tile you pass gives one note, counted in steps of the scale. 1 and −1 are the keynote in the middle, and bigger numbers lie further out: <span data-hue="p">red</span> ones above it, <span data-hue="n">blue</span> ones below.</dd>
+    <dt>Struck chords</dt><dd>One chord to a beat, all four voices together. Each lap has its own mix of held chords, chords struck twice, late entries, long and short notes, and passing notes. Which chord gets which is a shuffle fixed by the discriminant, the number and its place in the river, so a river always plays the same way. In the theme, only primes can get a passing note.</dd>
+    <dt>The key</dt><dd>The smallest whole-number solution of t² − Du² = 4, with u above 0, carries a river of the family once round its loop. Hear its t as a frequency ratio above D, and drop whole octaves. The nearest note is the keynote. Neighbouring discriminants can have wildly different solutions, so the key jumps about. You can also choose a key yourself, and it holds until you change the number.</dd>
+    <dt>The four voices</dt><dd>A positive number is the top voice of a four-part chord and a negative one is the bass. The other voices are chosen to lead on smoothly from the chord before, as in a chorale.</dd>
+    <dt>The motif</dt><dd>This, the song and the laps belong to the Flowing music. Each family has a motif, written by the primes 2, 3, 5, 7 and 11 in turn. A prime moves it up if it lives in one of the family’s lands and down if it can’t, and holds the note if it divides the discriminant. Different families can share a motif. It joins up the river’s notes, forwards or upside down.</dd>
+    <dt>The song</dt><dd>One hand sings in phrases of a few beats and the other keeps a current of broken chords moving, over a bass that holds. The beat swings in three. It hurries where the river runs straight, eases where it bends, and takes a breath between phrases. A prime is where the tune most often leans or turns.</dd>
+    <dt>The laps</dt><dd>Each lap varies the first one and keeps most of its notes: the theme, then a running one, then a quiet one of long, leaning notes, then a full one with the tune often doubled. The river’s own notes sound in all of them.</dd>
+    <dt>Repeated notes</dt><dd>Neighbouring numbers that land on the same note become one longer gesture, and the tune moves away from the note and on.</dd>
+  </dl>
+  <button id="helpClose" class="main">Close</button></div></div>
+<div id="stage"><canvas id="gl"></canvas><canvas id="ink"></canvas></div>
+<script>/*CORE*/</script>
+<script>/*MAP*/</script>
+<script>/*HARMONY*/</script>
+<script>/*VOICES*/</script>
+<script>/*ARRANGE*/</script>
+<script>/*ORGAN*/</script>
+<script>/*PIPES*/</script>
+<script>/*AUDIO*/</script>
+<script>/*SCORE*/</script>
+<script>/*LEVELS*/</script>
+<script>/*UI*/</script>
+</body>
+</html>
